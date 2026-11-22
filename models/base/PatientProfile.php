@@ -42,8 +42,9 @@ class PatientProfile extends \yii\db\ActiveRecord
             [['updated_at'], 'default', 'value' => 0],
             [['eln_risk'], 'default', 'value' => ''],
             [['user_id'], 'required'],
-            [['user_id', 'age', 'ecog', 'prognosis_expect', 'created_at', 'updated_at'], 'integer'],
+            [['user_id', 'gender', 'age', 'ecog', 'prognosis_expect', 'created_at', 'updated_at'], 'integer'],
             [['hctci', 'mutations'], 'safe'],
+            [['name'], 'string', 'max' => 32],
             [['dx_status', 'fit_status', 'eln_risk'], 'string', 'max' => 16],
             [['user_id'], 'unique'],
         ];

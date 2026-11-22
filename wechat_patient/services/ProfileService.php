@@ -31,6 +31,8 @@ class ProfileService
         }
 
         $profile->age = (int)($data['age'] ?? $profile->age ?? 0);
+        $profile->name = (string)($data['name'] ?? $profile->name ?? '');
+        $profile->gender = $this->normalizeGender($data['sex'] ?? $data['gender'] ?? $profile->gender ?? 0);
         $profile->dx_status = (string)($data['dx'] ?? $data['dx_status'] ?? $profile->dx_status ?? '');
         $profile->ecog = (int)($data['ecog'] ?? $profile->ecog ?? 0);
 
@@ -56,6 +58,18 @@ class ProfileService
     {
         $n = is_array($hctci) ? count($hctci) : 0;
         return ($ecog >= 3 || $n >= 3 || $age >= 75) ? 'unfit' : 'fit';
+    }
+
+    /** 性别归一化：'男'/'女' 或 1/2 → 存储值（0未知 1男 2女） */
+    private function normalizeGender(mixed $gender): int
+    {
+        if ($gender === '男' || $gender === 1 || $gender === '1') {
+            return 1;
+        }
+        if ($gender === '女' || $gender === 2 || $gender === '2') {
+            return 2;
+        }
+        return (int)$gender >= 1 && (int)$gender <= 2 ? (int)$gender : 0;
     }
 
     /** ELN 2022 简化分层 */

@@ -27,6 +27,9 @@ $config = [
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
             'cookieValidationKey' => 'xaussr7YZoTWpQ3umjGBkE18OApllTb8',
+            // 信任内网穿透(ngrok)本地回连来源：信任后 userIP 自动解析 X-Forwarded-For 得到真实客户端 IP
+            // 注意：仅限 127.0.0.1/::1（ngrok 进程本机回连），勿写成 *，防止直连伪造
+            'trustedHosts' => ['127.0.0.1', '::1'],
         ],
         'cache' => [
             'class' => \yii\caching\FileCache::class,

@@ -36,10 +36,12 @@ class ProfileController extends ApiController
         }
     }
 
-    /** 输出字段与小程序端本地存储键一致（age/dx/ecog/hctci/mut/fit/eln/prog） */
+    /** 输出字段与小程序端本地存储键一致（name/sex/age/dx/ecog/hctci/mut/fit/eln/prog） */
     private function formatProfile(PatientProfile $profile): array
     {
         return [
+            'name' => $profile->name,
+            'sex' => $profile->gender == 1 ? '男' : ($profile->gender == 2 ? '女' : ''),
             'age' => (int)$profile->age,
             'dx' => $profile->dx_status,
             'ecog' => (int)$profile->ecog,

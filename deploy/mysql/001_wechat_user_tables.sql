@@ -81,6 +81,10 @@ CREATE TABLE `patient_profile` (
       COMMENT '档案ID(PK，自增)',
   `user_id`          BIGINT UNSIGNED NOT NULL
       COMMENT '所属账号→user_account.user_id，唯一约束(1:1，一个账号一份档案)',
+  `name`             VARCHAR(32)  NOT NULL DEFAULT ''
+      COMMENT '姓名[基础信息-个人与诊断档案]文本输入框(placeholder:姓名或称呼)，可填称呼如"王伯伯"',
+  `gender`           TINYINT      NOT NULL DEFAULT 0
+      COMMENT '性别[基础信息-个人与诊断档案]单选：1男/2女/0未知；API层接收"男"/"女"字符串自动换算',
   `age`              TINYINT UNSIGNED NOT NULL DEFAULT 0
       COMMENT '年龄[小程序-基础信息Tab-个人与诊断档案]数字输入框，单位:岁；≥75参与unfit判定',
   `dx_status`        VARCHAR(16)  NOT NULL DEFAULT ''
