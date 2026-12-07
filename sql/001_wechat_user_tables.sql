@@ -141,8 +141,41 @@ CREATE TABLE `bws_session` (
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ------------------------------------------------------------
+-- 5. 诊室决策摘要卡（快照）
+-- ------------------------------------------------------------
+DROP TABLE IF EXISTS `summary_card`;
+CREATE TABLE `summary_card` (
+  `card_id`     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT
+      COMMENT '摘要卡ID(PK，自增)',
+  `user_id`     BIGINT UNSIGNED NOT NULL
+      COMMENT '所属患者→user_account.user_id；一个患者可生成多张(复诊/决策重入时)，每张独立保存',
+  `content`     JSON NOT NULL
+      COMMENT '卡片完整快照(JSON)：标题/姓名/性别/年龄/dx/fit/ECOG/HCT-CI/基因/ELN/预后预期/价值观TOP3/近期陪伴/想问医生；生成即所见，后续档案变更不影响老卡',
+  `bws_id`      BIGINT UNSIGNED DEFAULT NULL
+      COMMENT '生成时引用的BWS记录→bws_session.bws_id；患者后来重做澄清时老卡仍可追溯当时结论',
+  `share_code`  VARCHAR(32)  NOT NULL DEFAULT ''
+      COMMENT '当面给医生扫码的授权码(二维码内容)；空串=未开启分享',
+  `share_expired_at` INT UNSIGNED NOT NULL DEFAULT 0
+      COMMENT '授权码过期时间(Unix秒)；对应小程序二维码弹层10分钟倒计时，0=未设置',
+  `scanned_at`  INT UNSIGNED NOT NULL DEFAULT 0
+      COMMENT '医生扫码查看时间；0=尚未被查看',
+  `revoked`     TINYINT      NOT NULL DEFAULT 0
+      COMMENT '患者是否撤销授权：0否/1是(医生端立即失效)',
+  `created_at`  INT UNSIGNED NOT NULL DEFAULT 0
+      COMMENT '生成时间(Unix秒)：TimestampBehavior自动填充',
+  `updated_at`  INT UNSIGNED NOT NULL DEFAULT 0
+      COMMENT '更新时间(Unix秒)：TimestampBehavior自动刷新',
+  PRIMARY KEY (`card_id`),
+  KEY `idx_user` (`user_id`),
+  KEY `idx_share` (`share_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+  COMMENT='诊室决策摘要卡：生成即存快照；患者扫码授权医生只读查看，可随时撤销';
+
+-- ------------------------------------------------------------
 -- 注：不使用数据库外键约束（应用层保证一致性），关联关系由人工维护：
 --   user_auth.user_id        → user_account.user_id   (1:n)
 --   patient_profile.user_id  → user_account.user_id   (1:1)
 --   bws_session.user_id      → user_account.user_id   (1:n)
+--   summary_card.user_id     → user_account.user_id   (1:n)
+--   summary_card.bws_id      → bws_session.bws_id     (引用追溯)
 -- ------------------------------------------------------------
