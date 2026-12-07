@@ -63,6 +63,8 @@ $config = [
                 'POST wechat_patient/login' => 'wechat_patient/login/index',
                 'GET wechat_patient/profile' => 'wechat_patient/profile/index',
                 'POST wechat_patient/profile' => 'wechat_patient/profile/save',
+                'GET wechat_patient/bws' => 'wechat_patient/bws/index',
+                'POST wechat_patient/bws' => 'wechat_patient/bws/save',
             ],
         ],
 

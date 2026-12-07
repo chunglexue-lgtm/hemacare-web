@@ -110,10 +110,39 @@ CREATE TABLE `patient_profile` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
   COMMENT='患者档案表：小程序基础信息Tab对应数据，服务端保存时重算fit_status/eln_risk';
 
+-- ------------------------------------------------------------
+-- 4. 价值观澄清（BWS）记录表
+-- ------------------------------------------------------------
+DROP TABLE IF EXISTS `bws_session`;
+CREATE TABLE `bws_session` (
+  `bws_id`     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT
+      COMMENT '澄清记录ID(PK，自增)',
+  `user_id`    BIGINT UNSIGNED NOT NULL
+      COMMENT '所属账号→user_account.user_id；一个用户可有多条(重做保留历史)，最新一条为当前结果',
+  `perm`       JSON NOT NULL
+      COMMENT '随机映射数组(7元素)：BLOCKS组合编号→实际价值观编号，如[4,2,0,5,1,6,3]；研究复现必需',
+  `rounds`     JSON NOT NULL
+      COMMENT '7轮选择明细(JSON数组)：[{"r":1,"best":4,"worst":2},...]；best=最重要(+1)，worst=往后放(-1)，值为价值观编号(0延长生命/1生活质量/2生活自理/3治疗地点/4思维清晰/5治疗反应/6风险副作用可控)',
+  `weights`    JSON NOT NULL
+      COMMENT '归一化权重(JSON数组，下标=价值观编号)：由rounds累计后归一化到0~100；服务端按rounds重算',
+  `top3`       JSON NOT NULL
+      COMMENT 'TOP3价值观名称数组：如["延长生命","生活质量","治疗反应"]；摘要卡/医生端直接引用；服务端重算',
+  `version`    VARCHAR(16) NOT NULL DEFAULT 'v1'
+      COMMENT '澄清工具版本：ATTRS或组合结构变更时递增，保证研究数据口径一致',
+  `created_at` INT UNSIGNED NOT NULL DEFAULT 0
+      COMMENT '提交时间(Unix秒)：TimestampBehavior自动填充',
+  `updated_at` INT UNSIGNED NOT NULL DEFAULT 0
+      COMMENT '更新时间(Unix秒)：TimestampBehavior自动刷新',
+  PRIMARY KEY (`bws_id`),
+  KEY `idx_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+  COMMENT='价值观澄清(BWS)记录表：7轮BIBD配对比较，澄清完毕时提交一条，重做保留历史';
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ------------------------------------------------------------
 -- 注：不使用数据库外键约束（应用层保证一致性），关联关系由人工维护：
 --   user_auth.user_id        → user_account.user_id   (1:n)
 --   patient_profile.user_id  → user_account.user_id   (1:1)
+--   bws_session.user_id      → user_account.user_id   (1:n)
 -- ------------------------------------------------------------
